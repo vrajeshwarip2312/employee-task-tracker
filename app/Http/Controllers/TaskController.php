@@ -10,7 +10,17 @@ class TaskController extends Controller
 {
     public function index()
     {
-        $tasks = Task::with('employee')->paginate(10);
+        // Admin → see ALL tasks
+        if (auth()->user()->hasRole('Manager')) {
+            $tasks = Task::with(['employee'])->latest()->paginate(10);
+        }
+        // Employee → see only own tasks
+        else {
+            $tasks = Task::with(['employee'])
+                ->where('assigned_to', auth()->id())
+                ->latest()
+                ->paginate(10);
+        }
 
         return view('tasks.index', compact('tasks'));
     }
@@ -25,18 +35,20 @@ class TaskController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'required|string',
             'description' => 'nullable|string',
             'assigned_to' => 'required|exists:users,id',
-            'deadline' => 'required|date',
+            'estimated_hours' => 'required|integer|min:1',
+            'deadline' => 'required|date|after_or_equal:today',
         ]);
 
         Task::create([
             'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'assigned_to' => $validated['assigned_to'],
-            'status' => 'Pending',
+            'description' => $validated['description'],
+            'estimated_hours' => $validated['estimated_hours'],
             'deadline' => $validated['deadline'],
+            'status' => 'Pending',
+            'assigned_to' => $validated['assigned_to'],
         ]);
 
         return redirect()->route('tasks.index')
@@ -58,6 +70,13 @@ class TaskController extends Controller
         ]);
 
         return back()->with('success', 'Status updated');
+    }
+
+    public function myTasks()
+    {
+        $tasks = Task::where('assigned_to', auth()->id())->get();
+
+        return view('tasks.employee', compact('tasks'));
     }
 
     public function destroy(Task $task)

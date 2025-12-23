@@ -12,7 +12,10 @@ class Task extends Model
         'assigned_to',
         'status',
         'deadline',
+        'estimated_hours',
     ];
+
+    protected $appends = ['logged_hours'];
 
     public function employee()
     {
@@ -24,8 +27,14 @@ class Task extends Model
         return $this->hasMany(WorkLog::class);
     }
 
+    public function getLoggedHoursAttribute()
+    {
+        return $this->workLogs()->sum('hours');
+    }
+
     protected static function booted()
     {
+
         static::deleting(function ($task) {
             if ($task->workLogs()->exists()) {
                 throw new \Exception('Cannot delete task with work logs');

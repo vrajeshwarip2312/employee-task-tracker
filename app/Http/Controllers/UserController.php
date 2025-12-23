@@ -13,5 +13,10 @@ class UserController extends Controller
         $user->delete();
 
         return back()->with('success', 'User deleted successfully.');
+
+        if ($user->tasks()->exists()) {
+            return back()->with('error', 'User has assigned tasks');
+        }
+
     }
 }

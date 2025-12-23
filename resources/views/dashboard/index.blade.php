@@ -1,48 +1,28 @@
 <x-app-layout>
 
-<h2 class="mb-3">Dashboard</h2>
+<h2 class="mb-3">Tasks</h2>
 
-<h4>Total Tasks per Employee</h4>
 <table data-toggle="table" class="table table-bordered">
 <thead>
 <tr>
-    <th>Name</th>
-    <th>Total Tasks</th>
+    <th>Title</th>
+    <th>Assigned To</th>
+    <th>Status</th>
+    <th>Deadline</th>
 </tr>
 </thead>
 <tbody>
-@foreach($tasksPerEmployee as $user)
+@foreach($tasks as $task)
 <tr>
-    <td>{{ $user->name }}</td>
-    <td>{{ $user->assigned_tasks_count }}</td>
+    <td>{{ $task->title }}</td>
+    <td>{{ $task->employee->name ?? 'N/A' }}</td>
+    <td>{{ $task->status }}</td>
+    <td>{{ $task->deadline }}</td>
 </tr>
 @endforeach
 </tbody>
 </table>
 
-<hr>
-
-<h4>Total Logged Hours per Employee</h4>
-<table data-toggle="table" class="table table-bordered">
-<thead>
-<tr>
-    <th>Name</th>
-    <th>Total Hours</th>
-</tr>
-</thead>
-<tbody>
-@foreach($hoursPerEmployee as $row)
-<tr>
-    <td>{{ $row->user?->name ?? 'N/A' }}</td>
-    <td>{{ $row->total_hours }}</td>
-</tr>
-@endforeach
-</tbody>
-</table>
-
-<hr>
-
-<h4>Overdue Tasks</h4>
-<p><b>{{ $overdueTasks }}</b></p>
+{{ $tasks->links() }}
 
 </x-app-layout>

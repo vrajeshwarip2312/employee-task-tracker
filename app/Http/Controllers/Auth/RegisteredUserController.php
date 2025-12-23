@@ -42,7 +42,7 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        // 👇 DEFAULT ROLE
+        // DEFAULT ROLE
         $user->assignRole('Employee');
 
         event(new Registered($user));
